@@ -21,7 +21,26 @@ reward-design lessons that made it work
 
 ## Quickstart
 
-Requires a CUDA GPU (training runs through MuJoCo Warp) and [uv](https://docs.astral.sh/uv/).
+Install [uv](https://docs.astral.sh/uv/). Training uses CUDA on NVIDIA GPUs.
+Apple Silicon Macs running macOS 15 or newer can use the experimental
+[Warp Metal backend](https://github.com/innate-inc/warp-metal) from
+[David Dobas’s Microduck port](https://github.com/DavidDobas/microduck_rl/tree/metal).
+`uv` selects the patched mjlab and MuJoCo Warp packages only on Apple Silicon.
+
+For a local Mac smoke test with Metal physics and PyTorch MPS learning, run
+
+```bash
+MJLAB_SIM_DEVICE=metal:0 MJLAB_AGENT_DEVICE=mps OMP_NUM_THREADS=1 \
+  uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 64 \
+  --agent.max_iterations 5 --agent.logger tensorboard
+```
+
+The first run compiles Metal kernels. The launcher prints `device=cpu` for the
+environment tensors, which share memory with Metal. Look for Warp modules
+loading on `metal:0` to verify GPU simulation. By default the fork auto-selects
+Metal when available and runs PPO on CPU. Set both device variables to `cpu`
+for a CPU baseline. The Metal solver uses fixed iterations. Validate policies
+against the deployment simulator before using them on hardware.
 
 > **On ARM boxes (DGX Spark / GB10, Jetson):** `uv sync` pulls ~2 GB of CUDA
 > wheels on first run and uv's default 30 s HTTP timeout can abort mid-download.
