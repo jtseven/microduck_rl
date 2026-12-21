@@ -1,0 +1,18 @@
+<mujoco model="Microduck • Sunday morning">
+  <!-- Keep the standard robot, contact plane and named poses. All additions are static. -->
+  <include file="scene.xml"/>
+  <statistic center="0 0.34 0.68" extent="4.25"/>
+  <visual>
+    <global azimuth="65" elevation="-26" fovy="46" offwidth="1440" offheight="900"/>
+    <map znear=".004" zfar="12" shadowscale="1.5"/>
+    <quality shadowsize="2048"/>
+    <headlight ambient=".25 .25 .25" diffuse=".19 .19 .19" specular=".05 .05 .05"/>
+  </visual>
+  <!-- Isolate furniture replication from the robot's keyframes. -->
+  <asset>
+    <model name="room" file="furnishings.xml"/>
+  </asset>
+  <worldbody>
+    <attach model="room" body="interior" prefix=""/>
+  </worldbody>
+</mujoco>

@@ -76,6 +76,22 @@ uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096 \
 No GPU? Add `--hf-jobs` to any train command to run it on Hugging Face Jobs
 instead of locally (see [scripts/hf/README.md](scripts/hf/README.md)).
 
+## Explore the living room
+
+Run `uv run scripts/living_room.py` from the repository root to use the most
+recently modified ONNX in `logs/rsl_rl/velocity/*/`. To choose a specific
+walking policy, run `uv run scripts/living_room.py --walking path/to/walk.onnx`.
+The launcher handles the macOS viewer and uses the standard BAM simulation.
+
+Keep the **terminal** focused for controls. Use ↑ / ↓ for forward and reverse,
+← / → to strafe, **A / E** to turn, and **Space** to stop. Press **C** to
+cycle between room overview, follow and head views. **Q** exits.
+
+The living room is a cutaway with low rails along its two open edges. The
+furniture is fixed. Try walking between the coffee table legs. The wood
+and rug are visual finishes over the standard contact plane, so the floor
+physics are unchanged. This scene is for interactive inference only.
+
 ## Tasks
 
 `uv run list-envs` prints the live registry. Flat/Rough variants exist where noted.

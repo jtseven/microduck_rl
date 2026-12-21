@@ -1,0 +1,191 @@
+<mujoco model="Microduck • Sunday morning">
+  <compiler angle="radian"/>
+  <default>
+    <default class="room">
+      <geom type="box"/>
+      <default class="decor"><geom contype="0" conaffinity="0"/></default>
+    </default>
+  </default>
+  <asset>
+    <material name="walnut" rgba=".38 .19 .115 1"/>
+    <material name="oak" rgba=".79 .54 .32 1"/>
+    <material name="linen" rgba=".98 .89 .72 1"/>
+    <material name="peacock" rgba=".105 .38 .39 1"/>
+    <material name="velvet" rgba=".16 .49 .48 1"/>
+    <material name="curry" rgba=".99 .62 .12 1"/>
+    <material name="clay" rgba=".85 .32 .18 1"/>
+    <material name="ink" rgba=".115 .17 .20 1"/>
+    <material name="brass" rgba=".82 .56 .23 1" specular=".65"/>
+    <material name="glow" rgba="1 .79 .49 1" emission=".44"/>
+    <material name="leaf" rgba=".17 .46 .24 1"/>
+    <material name="sage" rgba=".43 .62 .34 1"/>
+  </asset>
+  <worldbody>
+   <body name="interior">
+    <light type="directional" pos="2 -1 4" dir="-.52 .34 -1" diffuse=".24 .22 .20" specular=".08 .08 .08"/>
+    <light type="directional" pos="-2 0 2" dir="1 0 -.3" diffuse=".35 .39 .44" castshadow="false"/>
+    <!-- Open-front cutaway. Low trim keeps the duck inside without blocking the camera. -->
+    <body name="apartment" childclass="room">
+      <geom name="back_wall" size="2.85 .05 1.36" pos="0 2.35 1.36" rgba=".91 .84 .71 1"/>
+      <geom name="side_wall" size=".05 2.3 1.36" pos="2.85 0 1.36" rgba=".58 .69 .65 1"/>
+      <geom size="2.8 .023 .06" pos="0 2.277 .06" material="linen"/>
+      <geom size=".023 2.3 .06" pos="2.777 0 .06" material="linen"/>
+      <geom size="2.83 .035 .052" pos="0 -2.30 .052" material="walnut"/>
+      <geom size=".035 2.30 .052" pos="-2.8 0 .052" material="walnut"/>
+      <geom class="decor" type="plane" size="0 0 .1" pos="0 0 .0003" rgba=".18 .23 .27 1"/>
+      <!-- Flush wood finish and woven rug. Only the original floor supports the feet. -->
+      <replicate count="10" offset="0 .46 0">
+        <geom class="decor" size="2.8 .114 .0014" pos="0 -2.185 0" rgba=".65 .45 .31 1"/>
+        <geom class="decor" size="2.8 .114 .0014" pos="0 -1.955 0" rgba=".69 .49 .34 1"/>
+      </replicate>
+      <geom class="decor" size="1.46 .92 .001" pos="0 .61 .0015" rgba=".76 .69 .55 1"/>
+      <replicate count="2" offset="2.60 0 0">
+        <geom class="decor" size=".038 .92 .0003" pos="-1.30 .61 .0027" material="clay"/>
+        <geom class="decor" size=".009 .92 .0003" pos="-1.39 .61 .0027" material="ink"/>
+        <geom class="decor" size=".009 .92 .0003" pos="-1.21 .61 .0027" material="ink"/>
+      </replicate>
+      <replicate count="6" offset=".418 0 0">
+        <replicate count="4" offset="0 .445 0">
+          <geom class="decor" size=".047 .047 .0003" pos="-1.045 -.056 .0027" euler="0 0 .7854" rgba=".55 .36 .22 1"/>
+        </replicate>
+      </replicate>
+    </body>
+
+    <body name="sofa" pos="0 1.82 0" childclass="room">
+      <replicate count="2" offset="2.04 0 0">
+        <replicate count="2" offset="0 .64 0">
+          <geom size=".045 .045 .09" pos="-1.02 -.32 .09" material="walnut"/>
+        </replicate>
+      </replicate>
+      <geom size="1.16 .44 .10" pos="0 0 .24" material="peacock"/>
+      <geom size="1.16 .10 .27" pos="0 .34 .58" material="peacock"/>
+      <replicate count="2" offset="2.13 0 0">
+        <geom size=".097 .44 .16" pos="-1.065 0 .46" material="peacock"/>
+        <geom type="capsule" size=".097" fromto="-1.065 -.343 .62 -1.065 .343 .62" material="peacock"/>
+      </replicate>
+      <replicate count="3" offset=".644 0 0">
+        <geom size=".318 .37 .065" pos="-.644 -.082 .401" material="velvet"/>
+        <geom size=".318 .095 .245" pos="-.644 .145 .67" euler="-.15 0 0" material="velvet"/>
+      </replicate>
+      <geom class="decor" type="ellipsoid" size=".24 .116 .246" pos="-.725 -.067 .652" euler="-.34 -.38 .2" material="curry"/>
+      <geom class="decor" type="ellipsoid" size=".225 .115 .225" pos=".72 -.075 .635" euler="-.25 .46 -.22" material="clay"/>
+    </body>
+
+    <body name="coffee_table" pos=".28 .72 0" childclass="room">
+      <geom name="tabletop" type="cylinder" size=".435 .026" pos="0 0 .415" material="oak"/>
+      <replicate count="3" euler="0 0 2.0943951">
+        <geom type="capsule" fromto=".32 0 .025 .23 0 .392" size=".025" material="walnut"/>
+      </replicate>
+      <geom class="decor" size=".13 .093 .017" pos="-.09 .07 .458" euler="0 0 .19" material="ink"/>
+      <geom class="decor" size=".12 .085 .012" pos="-.097 .07 .487" euler="0 0 -.1" material="clay"/>
+      <geom class="decor" type="cylinder" size=".047 .053" pos=".18 -.095 .494" material="linen"/>
+      <geom class="decor" type="cylinder" size=".04 .001" pos=".18 -.095 .547" material="walnut"/>
+    </body>
+
+    <!-- Three framed colour studies, hung above the sofa. -->
+    <body name="gallery" pos="0 2.255 1.64" childclass="decor">
+      <replicate count="3" offset=".69 0 0">
+        <geom size=".292 .022 .405" pos="-.69 0 0" material="walnut"/>
+        <geom size=".272 .01 .385" pos="-.69 -.018 0" material="linen"/>
+      </replicate>
+      <geom type="cylinder" size=".157 .005" euler="1.5708 0 0" pos="-.69 -.03 .13" material="clay"/>
+      <geom size=".215 .005 .079" pos="-.69 -.03 -.177" material="peacock"/>
+      <geom type="cylinder" size=".198 .005" euler="1.5708 0 0" pos="0 -.03 .057" material="peacock"/>
+      <geom size=".198 .005 .16" pos="0 -.031 -.103" material="peacock"/>
+      <geom type="cylinder" size=".106 .005" euler="1.5708 0 0" pos="0 -.038 -.12" material="curry"/>
+      <geom size=".082 .005 .227" pos=".59 -.03 0" material="curry"/>
+      <geom size=".082 .005 .142" pos=".79 -.03 -.085" material="clay"/>
+      <geom type="cylinder" size=".082 .005" euler="1.5708 0 0" pos=".79 -.03 .151" material="ink"/>
+    </body>
+    <body name="reading_lamp" pos="1.54 1.88 0" childclass="room">
+      <geom type="cylinder" size=".18 .02" pos="0 0 .02" material="ink"/>
+      <geom type="cylinder" size=".017 .73" pos="0 0 .75" material="brass"/>
+      <geom type="cylinder" size=".237 .156" pos="0 0 1.54" material="glow"/>
+      <light type="point" pos="0 0 1.32" diffuse=".20 .145 .09" attenuation="1 1 4" castshadow="false"/>
+    </body>
+    <body name="bookcase" pos="-2.11 2.06 0" childclass="room">
+      <geom size=".49 .025 .93" pos="0 .16 .93" material="walnut"/>
+      <replicate count="2" offset=".95 0 0">
+        <geom size=".019 .18 .932" pos="-.475 0 .932" material="oak"/>
+      </replicate>
+      <replicate count="5" offset="0 0 .434">
+        <geom size=".46 .18 .018" pos="0 0 .11" material="oak"/>
+      </replicate>
+      <replicate count="2" offset="0 0 .868">
+        <replicate count="3" offset=".16 0 0">
+          <geom class="decor" size=".029 .117 .154" pos="-.414 -.02 .282" material="clay"/>
+          <geom class="decor" size=".022 .116 .13" pos="-.358 -.023 .258" material="linen"/>
+          <geom class="decor" size=".024 .112 .166" pos="-.305 -.018 .294" material="ink"/>
+        </replicate>
+        <geom class="decor" size=".14 .105 .024" pos=".23 0 .152" material="peacock"/>
+        <geom class="decor" size=".12 .1 .019" pos=".24 0 .195" material="curry"/>
+      </replicate>
+      <geom class="decor" type="ellipsoid" size=".113 .113 .14" pos="-.21 0 .696" material="peacock"/>
+      <geom class="decor" type="cylinder" size=".05 .07" pos="-.21 0 .827" material="peacock"/>
+      <geom class="decor" size=".21 .13 .112" pos=".204 0 .674" material="linen"/>
+      <geom class="decor" size=".05 .01 .013" pos=".204 -.13 .713" material="walnut"/>
+      <replicate count="5" offset=".085 0 0">
+        <geom class="decor" size=".032 .12 .16" pos=".06 -.018 1.59" material="sage"/>
+        <geom class="decor" size=".032 .003 .012" pos=".06 -.139 1.64" material="linen"/>
+      </replicate>
+    </body>
+
+    <body name="window" pos="2.765 -.37 1.585" childclass="decor">
+      <geom size=".018 1.145 .706" material="linen"/>
+      <geom size=".012 1.10 .66" pos="-.02 0 0" rgba=".64 .85 .94 1"/>
+      <geom size=".01 1.10 .15" pos="-.032 0 -.51" material="sage"/>
+      <geom type="cylinder" size=".146 .01" pos="-.035 -.71 .32" euler="0 1.5708 0" material="glow"/>
+      <replicate count="3" offset="0 .55 0">
+        <geom size=".025 .02 .66" pos="-.046 -.55 0" material="linen"/>
+      </replicate>
+      <geom size=".025 1.1 .019" pos="-.046 0 .081" material="linen"/>
+      <geom size=".095 1.19 .028" pos="-.05 0 -.706" material="oak"/>
+      <geom type="cylinder" fromto="-.12 -1.47 .85 -.12 1.47 .85" size=".018" material="brass"/>
+      <replicate count="2" offset="0 2.39 0">
+        <replicate count="5" offset="0 .072 0">
+          <geom type="cylinder" size=".048 .765" pos="-.12 -1.34 .07" material="linen"/>
+        </replicate>
+      </replicate>
+    </body>
+
+    <body name="sideboard" pos="2.47 -.37 0" childclass="room">
+      <replicate count="2" offset="0 1.74 0">
+        <replicate count="2" offset=".34 0 0">
+          <geom size=".035 .035 .092" pos="-.17 -.87 .092" material="walnut"/>
+        </replicate>
+      </replicate>
+      <geom size=".245 1 .213" pos="0 0 .389" material="walnut"/>
+      <geom size=".262 1.02 .023" pos="0 0 .625" material="oak"/>
+      <replicate count="3" offset="0 .65 0">
+        <geom class="decor" size=".01 .315 .185" pos="-.248 -.65 .39" material="oak"/>
+        <geom class="decor" size=".015 .056 .013" pos="-.268 -.65 .485" material="brass"/>
+      </replicate>
+      <geom class="decor" size=".132 .216 .09" pos="0 .5 .738" material="ink"/>
+      <replicate count="2" offset="0 .232 0">
+        <geom class="decor" type="cylinder" size=".066 .009" pos="-.134 .384 .74" euler="0 1.5708 0" material="brass"/>
+      </replicate>
+      <geom class="decor" type="ellipsoid" size=".1 .1 .128" pos="0 -.56 .76" material="clay"/>
+      <geom class="decor" type="cylinder" size=".048 .054" pos="0 -.56 .883" material="clay"/>
+    </body>
+
+    <body name="plant" pos="-1.49 1.37 0" childclass="room">
+      <geom type="cylinder" size=".147 .145" pos="0 0 .145" material="clay"/>
+      <geom type="cylinder" size=".163 .029" pos="0 0 .269" material="clay"/>
+      <geom class="decor" type="cylinder" size=".144 .008" pos="0 0 .295" material="walnut"/>
+      <replicate count="7" euler="0 0 .897598">
+        <geom class="decor" type="capsule" size=".008" fromto="0 0 .28 .12 0 .6" material="leaf"/>
+        <geom class="decor" type="ellipsoid" size=".185 .071 .022" pos=".205 0 .614" euler="0 -.32 0" material="leaf"/>
+        <geom class="decor" type="ellipsoid" size=".163 .057 .02" pos=".11 .06 .808" euler="0 -1.02 .51" material="sage"/>
+      </replicate>
+      <geom class="decor" type="cylinder" size=".021 .234" pos="0 0 .51" material="leaf"/>
+    </body>
+
+    <body name="ottoman" pos="-1.91 -.28 0" childclass="room">
+      <geom type="cylinder" size=".31 .058" pos="0 0 .058" material="walnut"/>
+      <geom type="cylinder" size=".375 .141" pos="0 0 .236" material="clay"/>
+      <geom type="cylinder" size=".382 .051" pos="0 0 .431" material="curry"/>
+      <geom class="decor" type="ellipsoid" size=".378 .378 .054" pos="0 0 .476" material="curry"/>
+    </body>
+   </body>
+  </worldbody>
+</mujoco>

@@ -20,9 +20,7 @@ import mujoco.viewer
 import onnxruntime as ort
 
 MICRODUCK_XML = "src/mjlab_microduck/robot/microduck/scene.xml"
-# MICRODUCK_XML = "src/mjlab_microduck/robot/microduck/scene_ramps.xml"
-# MICRODUCK_XML = "src/mjlab_microduck/robot/microduck/scene_floor_objects.xml"
-# MICRODUCK_XML = "src/mjlab_microduck/robot/microduck/scene_robot_walk.xml"
+MICRODUCK_LIVING_ROOM_XML = os.path.join(os.path.dirname(MICRODUCK_XML), "living_room.xml")
 MICRODUCK_ROLLERS_XML = "src/mjlab_microduck/robot/microduck/scene_rollers.xml"
 MICRODUCK_BALL_XML = "src/mjlab_microduck/robot/microduck/scene_ball.xml"
 
@@ -146,8 +144,13 @@ def load_mujoco_with_bam(xml_path: str, bam_model, timestep: float, vin_drop_gai
     model = spec.compile()
     model.opt.timestep = timestep
     data = mujoco.MjData(model)
+    view_center, view_extent = model.stat.center.copy(), model.stat.extent
     bam_ctrl = MujocoController(carrier, names, model, data,
                                 vin_drop_gain=vin_drop_gain, vin_min=vin_min)
+    # BAM calls mj_setConst, which recomputes the camera bounds even for
+    # scenes with an explicitly framed overview.
+    model.stat.center[:] = view_center
+    model.stat.extent = view_extent
     print(f"BAM {BAM_MODEL} actuators on {len(names)} joints: "
           f"{bam_servos.describe(joint_names, motor_names)} | "
           f"vin={vin:.2f}V kp_fw={carrier.actuator.kp:.0f} "
@@ -1304,10 +1307,36 @@ class OdomAnchorOverlay:
             scn.ngeom += 1
 
 
+def configure_room_view(model):
+    """Aim the viewer out of the beak, leaving the CAD site and sensors intact."""
+    # The exported camera looks along -X in STAND. The head shell's local
+    # axes are left, down, back. MuJoCo cameras use right, up, back.
+    head = model.camera("head_camera")
+    head.quat[:] = (0, 0, 0, 1)
+    head.fovy[0] = 76
+
+
+def cycle_camera(model, cam):
+    """Switch views without modifying the robot or its sensor configuration."""
+    modes = mujoco.mjtCamera
+    head = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, "head_camera")
+    if cam.type == modes.mjCAMERA_FREE:
+        cam.type = modes.mjCAMERA_TRACKING
+        cam.trackbodyid = model.body("trunk_base").id
+        cam.distance = 1.05
+        cam.azimuth = 55
+        cam.elevation = -19
+    elif cam.type == modes.mjCAMERA_TRACKING and head >= 0:
+        cam.type = modes.mjCAMERA_FIXED
+        cam.fixedcamid = head
+    else:
+        mujoco.mjv_defaultFreeCamera(model, cam)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run ONNX policy in MuJoCo")
     parser.add_argument("--roller", action="store_true", help="Use the roller skate robot (scene_rollers.xml: robot_groundcontact_rollers.xml), spawned 13.5 mm higher, wheel bearing friction and roller command ranges")
-    parser.add_argument("--scene", type=str, default=None, help="Path to a scene XML, overriding the default pick (e.g. src/mjlab_microduck/robot/microduck/scene_allcollisions.xml)")
+    parser.add_argument("--scene", type=str, default=None, help="Use living-room or a path to a scene XML, overriding the default pick (e.g. src/mjlab_microduck/robot/microduck/scene_allcollisions.xml)")
     parser.add_argument("--walking", type=str, default=None, help="Path to walking policy ONNX file")
     parser.add_argument("--standing", "-s", type=str, default=None, help="Path to standing policy ONNX file")
     parser.add_argument("--ground-pick", type=str, default=None, help="Path to ground pick policy ONNX file (press G to activate)")
@@ -1415,9 +1444,11 @@ def main():
             return
 
     # Load MuJoCo model. Kick policies get a scene with a ball to kick.
-    # --scene overrides everything (any scene whose robot has the standard
-    # 14-servo layout works, e.g. scene_allcollisions.xml).
-    if args.scene:
+    if args.scene == "living-room":
+        if args.roller or args.kick_left or args.kick_right:
+            parser.error("The living room uses the walking robot without a ball")
+        xml_path = MICRODUCK_LIVING_ROOM_XML
+    elif args.scene:
         xml_path = args.scene
     elif args.roller:
         xml_path = MICRODUCK_ROLLERS_XML
@@ -1442,6 +1473,10 @@ def main():
         model.opt.timestep = 0.005
         data = mujoco.MjData(model)
         print("Legacy MuJoCo position actuators (--no-bam): NOT the actuator the policy was trained with")
+
+    living_room = os.path.realpath(xml_path) == os.path.realpath(MICRODUCK_LIVING_ROOM_XML)
+    if living_room:
+        configure_room_view(model)
 
     # (--no-bam only) XL330 firmware current limit. The motors saturate current
     # at ~1.75 A; since torque = kt * current, this caps the actuator force at
@@ -1724,6 +1759,9 @@ def main():
                 policy.trigger_behavior("kick_right")
             elif key == "r":
                 policy.trigger_behavior("roulade")
+            elif key == "c" and living_room:
+                with viewer.lock():
+                    cycle_camera(model, viewer.cam)
             elif key == "q":
                 quit_requested = True
                 print("Quit requested")
@@ -1792,6 +1830,8 @@ def main():
     print("  L:                kick with RIGHT foot (requires --kick-right)")
     print("  R:                roulade / forward roll (requires --roulade)")
     print(f"  P:                random push (trunk vel = {PUSH_MAX:.1f} m/s in random direction)")
+    if living_room:
+        print("  C:                cycle camera (overview, follow, head)")
     print("  Q:                quit")
     print("  [ Body pose mode — press B to toggle ]")
     print(f"  UP/DOWN arrow:    Δz ±10mm  (max ±{BODY_CMD_MAX_Z*1000:.0f}mm)")

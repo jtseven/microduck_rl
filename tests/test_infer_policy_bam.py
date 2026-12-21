@@ -183,3 +183,53 @@ def test_plastic_gears_flag_uses_xl330_everywhere(ip):
     for key, p in ctrl.model.get_parameters().items():
         ref = bam_model.get_parameters()[key].value
         assert np.allclose(np.asarray(p.value, dtype=float), ref), key
+
+
+def test_living_room_preserves_robot_and_contacts(ip):
+    room = mujoco.MjModel.from_xml_path(str(REPO / ip.MICRODUCK_LIVING_ROOM_XML))
+    base = mujoco.MjModel.from_xml_path(str(REPO / ip.MICRODUCK_XML))
+    assert (room.nq, room.nv, room.nu) == (base.nq, base.nv, base.nu)
+    np.testing.assert_array_equal(room.key_qpos, base.key_qpos)
+    np.testing.assert_array_equal(room.key_ctrl, base.key_ctrl)
+    assert [room.actuator(i).name for i in range(room.nu)] == [
+        base.actuator(i).name for i in range(base.nu)
+    ]
+
+    data = mujoco.MjData(room)
+
+    def contacts(x, y):
+        mujoco.mj_resetDataKeyframe(room, data, room.key("STAND").id)
+        data.joint("trunk_base_freejoint").qpos[:2] = x, y
+        mujoco.mj_forward(room, data)
+        return {room.body(room.geom_bodyid[g]).name for c in data.contact for g in c.geom}
+
+    assert not contacts(0, 0)
+    assert not contacts(.28, .72)  # clearance under the tabletop
+    assert "coffee_table" in contacts(.59, .72)
+    assert "ottoman" in contacts(-1.60, -.28)
+    assert "sofa" in contacts(0, 1.42)
+
+
+def test_living_room_cameras(ip):
+    room = mujoco.MjModel.from_xml_path(str(REPO / ip.MICRODUCK_LIVING_ROOM_XML))
+    bam = ip.load_bam_model(ip.BAM_KP_FW, 7.4, ip.BAM_MAX_CURRENT)
+    converted, *_ = ip.load_mujoco_with_bam(
+        str(REPO / ip.MICRODUCK_LIVING_ROOM_XML), bam, .005, None, ip.BAM_VIN_MIN
+    )
+    np.testing.assert_allclose(converted.stat.center, room.stat.center)
+    assert converted.stat.extent == room.stat.extent
+    ip.configure_room_view(room)
+    data = mujoco.MjData(room)
+    mujoco.mj_resetDataKeyframe(room, data, room.key("STAND").id)
+    mujoco.mj_forward(room, data)
+    camera = mujoco.MjvCamera()
+    mujoco.mjv_defaultFreeCamera(room, camera)
+    ip.cycle_camera(room, camera)
+    assert camera.type == mujoco.mjtCamera.mjCAMERA_TRACKING
+    assert camera.trackbodyid == room.body("trunk_base").id
+    ip.cycle_camera(room, camera)
+    assert camera.type == mujoco.mjtCamera.mjCAMERA_FIXED
+    forward = -data.cam_xmat[camera.fixedcamid].reshape(3, 3)[:, 2]
+    np.testing.assert_allclose(forward, [1, 0, 0], atol=1e-5)
+    ip.cycle_camera(room, camera)
+    assert camera.type == mujoco.mjtCamera.mjCAMERA_FREE
